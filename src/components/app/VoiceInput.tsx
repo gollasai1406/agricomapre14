@@ -152,7 +152,7 @@ export function VoiceInput({
   );
 }
 
-function ListeningPanel({ onStop, label }: { onStop: () => void; label?: string }) {
+function ListeningPanel({ onStop, label }: { onStop: () => void; label?: string | undefined }) {
   const { t } = useApp();
   if (typeof document === "undefined") return null;
   return createPortal(

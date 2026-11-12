@@ -2,7 +2,7 @@ import { getProduct, getSeller, listingsForProduct, type Listing } from "@/lib/d
 import type { CompareKey } from "@/lib/store";
 
 export function bestListing(productId: string): Listing {
-  return [...listingsForProduct(productId)].sort((a, b) => a.price - b.price)[0];
+  return [...listingsForProduct(productId)].sort((a, b) => a.price - b.price)[0]!;
 }
 
 export function compareKey(productId: string, sellerId: string): CompareKey {
@@ -10,7 +10,7 @@ export function compareKey(productId: string, sellerId: string): CompareKey {
 }
 
 export function resolveCompareKey(key: CompareKey) {
-  const [productId, sellerId] = key.split(":");
+  const [productId = "", sellerId = ""] = key.split(":");
   const product = getProduct(productId);
   const seller = getSeller(sellerId);
   const listing = listingsForProduct(productId).find((l) => l.sellerId === sellerId);

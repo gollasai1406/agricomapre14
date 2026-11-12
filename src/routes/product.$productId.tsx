@@ -69,7 +69,7 @@ function ProductPage() {
   const cheapestTotal = Math.min(...rows.map((r) => r.q.total));
   const worstTotal = Math.max(...rows.map((r) => r.q.total));
 
-  const readout = `${tb(product.name)}, ${tb(product.pack)}. ${t("lowestPrice")} ${Math.round(stats.min)} ${tb({ en: "rupees", te: "రూపాయలు" })}. ${t("bestDeal")}: ${tb(rows[0].s.name)}, ${rows[0].l.offers.map((o) => tb(o)).join(". ")}`;
+  const readout = `${tb(product.name)}, ${tb(product.pack)}. ${t("lowestPrice")} ${Math.round(stats.min)} ${tb({ en: "rupees", te: "రూపాయలు" })}. ${t("bestDeal")}: ${tb(rows[0]!.s.name)}, ${rows[0]!.l.offers.map((o) => tb(o)).join(". ")}`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-5">
