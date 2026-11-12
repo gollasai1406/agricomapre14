@@ -468,7 +468,7 @@ export function priceStats(productId: string): PriceStats {
   const min = Math.min(...prices);
   const max = Math.max(...prices);
   const avg = Math.round((prices.reduce((a, b) => a + b, 0) / prices.length) * 2) / 2;
-  const weekAgo = history[history.length - 8].price;
+  const weekAgo = history[history.length - 8]!.price;
   const change7d = Math.round((min - weekAgo) * 2) / 2;
   const changePct7d = Math.round((change7d / weekAgo) * 1000) / 10;
   const lowest30d = history.every((h) => h.price >= min);

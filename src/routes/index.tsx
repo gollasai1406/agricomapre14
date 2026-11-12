@@ -197,7 +197,7 @@ function Dashboard() {
           <h2 className="mb-4 font-display text-2xl font-extrabold">{t("todaysOffers")}</h2>
           <div className="grid gap-3 md:grid-cols-3">
             {todaysOffers.map((o, i) => {
-              const Icon = [BadgePercent, Gift, Truck][i];
+              const Icon = [BadgePercent, Gift, Truck][i] ?? Gift;
               return (
                 <div
                   key={o.title.en}

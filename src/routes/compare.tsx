@@ -9,13 +9,13 @@ import { quote } from "@/lib/pricing";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-type CompareSearch = { q?: string; cat?: Category };
+type CompareSearch = { q?: string | undefined; cat?: Category | undefined };
 const catIds = categories.map((c) => c.id) as string[];
 
 export const Route = createFileRoute("/compare")({
   validateSearch: (search: Record<string, unknown>): CompareSearch => ({
-    q: typeof search.q === "string" && search.q ? search.q : undefined,
-    cat: typeof search.cat === "string" && catIds.includes(search.cat) ? (search.cat as Category) : undefined,
+    q: typeof search["q"] === "string" && search["q"] ? search["q"] : undefined,
+    cat: typeof search["cat"] === "string" && catIds.includes(search["cat"]) ? (search["cat"] as Category) : undefined,
   }),
   head: () => ({
     meta: [

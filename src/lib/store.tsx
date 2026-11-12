@@ -38,7 +38,7 @@ const Ctx = createContext<Store | null>(null);
 
 const KEY = "raithu-mitra-v1";
 
-type Persisted = { lang?: Lang; cart?: CartItem[]; orders?: Order[]; compare?: CompareKey[] };
+type Persisted = { lang?: Lang | undefined; cart?: CartItem[]; orders?: Order[]; compare?: CompareKey[] };
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
@@ -83,7 +83,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const i = prev.findIndex((c) => c.productId === item.productId && c.sellerId === item.sellerId);
       if (i === -1) return [...prev, item];
       const next = [...prev];
-      next[i] = { ...next[i], qty: next[i].qty + item.qty };
+      const cur = next[i]!;
+      next[i] = { ...cur, qty: cur.qty + item.qty };
       return next;
     });
   }, []);
@@ -122,7 +123,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           items: orderItems,
           deliveryFee: fee,
           total: round2(subtotal + fee),
-          driver: drivers[(now + n++) % drivers.length],
+          driver: drivers[(now + n++) % drivers.length]!,
         });
       });
       setUserOrders((prev) => [...created, ...prev]);
