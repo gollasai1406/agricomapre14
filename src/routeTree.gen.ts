@@ -14,6 +14,7 @@ import { Route as AdvisorRouteImport } from './routes/advisor'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as SellersRouteImport } from './routes/sellers'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const SellersRoute = SellersRouteImport.update({
   path: '/sellers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductProductIdRoute = ProductProductIdRouteImport.update({
   id: '/product/$productId',
   path: '/product/$productId',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/compare': typeof CompareRoute
   '/sellers': typeof SellersRoute
+  '/track': typeof TrackRoute
   '/product/$productId': typeof ProductProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/compare': typeof CompareRoute
   '/sellers': typeof SellersRoute
+  '/track': typeof TrackRoute
   '/product/$productId': typeof ProductProductIdRoute
 }
 export interface FileRoutesById {
@@ -70,15 +78,28 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/compare': typeof CompareRoute
   '/sellers': typeof SellersRoute
+  '/track': typeof TrackRoute
   '/product/$productId': typeof ProductProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/advisor' | '/cart' | '/compare' | '/sellers' | '/product/$productId'
+    | '/'
+    | '/advisor'
+    | '/cart'
+    | '/compare'
+    | '/sellers'
+    | '/track'
+    | '/product/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/advisor' | '/cart' | '/compare' | '/sellers' | '/product/$productId'
+    | '/'
+    | '/advisor'
+    | '/cart'
+    | '/compare'
+    | '/sellers'
+    | '/track'
+    | '/product/$productId'
   id:
     | '__root__'
     | '/'
@@ -86,6 +107,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/compare'
     | '/sellers'
+    | '/track'
     | '/product/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -95,6 +117,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CompareRoute: typeof CompareRoute
   SellersRoute: typeof SellersRoute
+  TrackRoute: typeof TrackRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
 }
 
@@ -135,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SellersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$productId': {
       id: '/product/$productId'
       path: '/product/$productId'
@@ -151,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CompareRoute: CompareRoute,
   SellersRoute: SellersRoute,
+  TrackRoute: TrackRoute,
   ProductProductIdRoute: ProductProductIdRoute,
 }
 export const routeTree = rootRouteImport

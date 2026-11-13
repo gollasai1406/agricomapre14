@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, BadgePercent, Gift, MapPin, Search, Tractor, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, Gift, MapPin, Search, Sparkles, Tractor, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VoiceInput } from "@/components/app/VoiceInput";
 import { Sparkline } from "@/components/app/Sparkline";
@@ -91,6 +91,23 @@ function Dashboard() {
       </div>
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+        {/* AI Crop Advisor */}
+        <Link
+          to="/advisor"
+          className="flex flex-col gap-4 rounded-3xl bg-field p-5 text-primary-foreground shadow-lift transition-transform active:scale-[0.99] sm:flex-row sm:items-center md:p-6"
+        >
+          <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gold text-accent-foreground shadow-gold">
+            <Sparkles className="size-8" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-2xl font-extrabold leading-tight">{t("advisorCta")}</span>
+            <span className="mt-1 block text-base opacity-90">{t("advisorCtaSub")}</span>
+          </span>
+          <span className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-card px-6 text-lg font-bold text-primary">
+            {t("askNow")} <ArrowRight className="size-5" />
+          </span>
+        </Link>
+
         {/* Categories */}
         <section>
           <h2 className="mb-4 font-display text-2xl font-extrabold">{t("categories")}</h2>
