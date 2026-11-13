@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { adviceJsonSchema, adviceRequestSchema, advisorInstructions, catalogContext, farmerMessage, sanitizeAdvice, type AdviceResult, type RawAdvice } from "./advisor";
 
 export const getCropAdvice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => input)
+  .validator((input: unknown) => input)
   .handler(async ({ data }): Promise<AdviceResult> => {
     const parsed = adviceRequestSchema.safeParse(data);
     if (!parsed.success) return { ok: false, error: "invalid" };
