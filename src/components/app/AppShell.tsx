@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Sprout, Volume2 } from "lucide-react";
+import { Sparkles, Sprout, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cartLineCount, useApp } from "@/lib/store";
 import { speak } from "@/lib/voice";
@@ -76,7 +76,20 @@ export function TopBar() {
             );
           })}
         </nav>
-        <LangToggle className="ml-auto lg:ml-2" />
+        <Link
+          to="/advisor"
+          aria-label={t("navAdvisor")}
+          title={t("navAdvisor")}
+          className={cn(
+            "ml-auto flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-gold px-3 text-sm font-bold text-accent-foreground shadow-gold lg:ml-2",
+            isActive("/advisor") && "ring-2 ring-primary-foreground",
+          )}
+        >
+          <Sparkles className="size-5" />
+          <span className="hidden sm:inline">{t("navAdvisor")}</span>
+          <span className="sm:hidden">AI</span>
+        </Link>
+        <LangToggle />
       </div>
     </header>
   );

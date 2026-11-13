@@ -21,6 +21,8 @@ type Props = {
   onSubmit?: () => void;
   className?: string;
   ariaLabel?: string;
+  /** Render a multi-line text area (for longer descriptions). */
+  multiline?: boolean;
 };
 
 export function VoiceInput({
@@ -37,6 +39,7 @@ export function VoiceInput({
   onSubmit,
   className,
   ariaLabel,
+  multiline = false,
 }: Props) {
   const { lang, t } = useApp();
   const [listening, setListening] = useState(false);
@@ -113,24 +116,37 @@ export function VoiceInput({
         className={cn(
           "flex w-full items-center gap-2 rounded-2xl border-2 border-input bg-card pl-4 pr-1.5 shadow-card transition-colors focus-within:border-primary",
           listening && "border-destructive",
-          heights,
+          multiline ? "items-start py-1.5" : heights,
         )}
       >
         {icon && <span className="shrink-0 text-muted-foreground [&_svg]:size-5">{icon}</span>}
-        <input
-          id={id}
-          aria-label={ariaLabel ?? label ?? placeholder}
-          value={value}
-          onChange={(e) => onChange(kind === "text" ? e.target.value : e.target.value.replace(/[^0-9]/g, ""))}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && onSubmit) onSubmit();
-          }}
-          placeholder={placeholder}
-          inputMode={kind === "text" ? "text" : "numeric"}
-          type={kind === "tel" ? "tel" : "text"}
-          maxLength={maxLength}
-          className="h-full min-w-0 flex-1 bg-transparent font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
-        />
+        {multiline ? (
+          <textarea
+            id={id}
+            aria-label={ariaLabel ?? label ?? placeholder}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            maxLength={maxLength}
+            rows={3}
+            className="min-h-24 min-w-0 flex-1 resize-y bg-transparent py-3 text-lg font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
+          />
+        ) : (
+          <input
+            id={id}
+            aria-label={ariaLabel ?? label ?? placeholder}
+            value={value}
+            onChange={(e) => onChange(kind === "text" ? e.target.value : e.target.value.replace(/[^0-9]/g, ""))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && onSubmit) onSubmit();
+            }}
+            placeholder={placeholder}
+            inputMode={kind === "text" ? "text" : "numeric"}
+            type={kind === "tel" ? "tel" : "text"}
+            maxLength={maxLength}
+            className="h-full min-w-0 flex-1 bg-transparent font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
+          />
+        )}
         <button
           type="button"
           onClick={start}
@@ -139,6 +155,7 @@ export function VoiceInput({
           className={cn(
             "grid shrink-0 place-items-center rounded-xl transition-all [&_svg]:size-5",
             micSize,
+            multiline && "mt-1",
             listening
               ? "animate-mic-pulse bg-destructive text-destructive-foreground"
               : "bg-accent text-accent-foreground hover:brightness-105 active:scale-95",
