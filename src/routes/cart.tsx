@@ -9,6 +9,7 @@ import { getListing, getProduct, getSeller, type Order, type PaymentMethod } fro
 import { bulkDiscount, deliveryFeeFor, formatINR, round2 } from "@/lib/pricing";
 import { useApp, validCartItems, type CheckoutDetails } from "@/lib/store";
 import type { TKey } from "@/lib/i18n";
+import { isCheckoutValid } from "@/lib/checkout";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cart")({
@@ -33,10 +34,6 @@ const payments: { id: PaymentMethod; label: TKey; icon: typeof Wallet }[] = [
 ];
 
 const emptyDetails: CheckoutDetails = { farmerName: "", phone: "", village: "", mandal: "", pincode: "", instructions: "", payment: "upi" };
-
-export function isCheckoutValid(d: CheckoutDetails) {
-  return d.farmerName.trim().length > 1 && /^[6-9]\d{9}$/.test(d.phone) && d.village.trim().length > 0 && d.mandal.trim().length > 0 && /^\d{6}$/.test(d.pincode);
-}
 
 function CartPage() {
   const { t, tb, cart, hydrated, setCartQty, removeFromCart, placeOrders } = useApp();
