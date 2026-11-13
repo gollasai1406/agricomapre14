@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { adviceRequestSchema, type AdviceResult, type RawAdvice } from "./advisor";
+import { adviceJsonSchema, adviceRequestSchema, advisorInstructions, catalogContext, farmerMessage, sanitizeAdvice, type AdviceResult, type RawAdvice } from "./advisor";
 
 export const getCropAdvice = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => input)
@@ -9,7 +9,6 @@ export const getCropAdvice = createServerFn({ method: "POST" })
     const req = parsed.data;
 
     const { generateResponse, GatewayError, RateLimitError, PaymentRequiredError } = await import("@lovable.dev/ai-gateway");
-    const { adviceJsonSchema, advisorInstructions, catalogContext, farmerMessage, sanitizeAdvice } = await import("./advisor");
 
     try {
       const res = await generateResponse({
