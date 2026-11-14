@@ -244,3 +244,23 @@
     transform: scaleY(1);
   }
 }
+
+/* Voice tour: the element currently being explained */
+.tour-highlight {
+  position: relative;
+  z-index: 45;
+  outline: 4px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 1rem;
+  animation: tour-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tour-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 14px color-mix(in oklab, var(--accent) 0%, transparent);
+  }
+}
