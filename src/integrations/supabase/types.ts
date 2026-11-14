@@ -14,7 +14,167 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          created_at: string
+          id: string
+          payload: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          payload: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          active_role: string
+          cart: Json
+          compare: Json
+          created_at: string
+          display_name: string
+          id: string
+          lang: string
+          mandal: string
+          phone: string
+          pincode: string
+          updated_at: string
+          village: string
+        }
+        Insert: {
+          active_role?: string
+          cart?: Json
+          compare?: Json
+          created_at?: string
+          display_name?: string
+          id: string
+          lang?: string
+          mandal?: string
+          phone?: string
+          pincode?: string
+          updated_at?: string
+          village?: string
+        }
+        Update: {
+          active_role?: string
+          cart?: Json
+          compare?: Json
+          created_at?: string
+          display_name?: string
+          id?: string
+          lang?: string
+          mandal?: string
+          phone?: string
+          pincode?: string
+          updated_at?: string
+          village?: string
+        }
+        Relationships: []
+      }
+      shop_products: {
+        Row: {
+          id: string
+          price: number
+          product_id: string
+          shop_id: string
+          stock: number
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          price: number
+          product_id: string
+          shop_id: string
+          stock?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          price?: number
+          product_id?: string
+          shop_id?: string
+          stock?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_products_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shops: {
+        Row: {
+          created_at: string
+          delivery_km: number
+          description: string
+          district: string
+          hours: string
+          id: string
+          license: string
+          mandal: string
+          name: string
+          owner_id: string
+          owner_name: string
+          phone: string
+          pincode: string
+          state: string
+          street: string
+          updated_at: string
+          village: string
+        }
+        Insert: {
+          created_at?: string
+          delivery_km?: number
+          description?: string
+          district: string
+          hours?: string
+          id?: string
+          license?: string
+          mandal: string
+          name: string
+          owner_id: string
+          owner_name: string
+          phone: string
+          pincode: string
+          state: string
+          street?: string
+          updated_at?: string
+          village: string
+        }
+        Update: {
+          created_at?: string
+          delivery_km?: number
+          description?: string
+          district?: string
+          hours?: string
+          id?: string
+          license?: string
+          mandal?: string
+          name?: string
+          owner_id?: string
+          owner_name?: string
+          phone?: string
+          pincode?: string
+          state?: string
+          street?: string
+          updated_at?: string
+          village?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
