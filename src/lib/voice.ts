@@ -27,7 +27,11 @@ export function createRecognition(lang: Lang): Recognition | null {
   return rec;
 }
 
-export function speak(text: string, lang: Lang): boolean {
+export function stopSpeaking() {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+export function speak(text: string, lang: Lang, onEnd?: () => void): boolean {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -41,6 +45,10 @@ export function speak(text: string, lang: Lang): boolean {
     voices.find((v) => v.lang.toLowerCase().startsWith(lang));
   if (match) u.voice = match;
   u.rate = 0.92;
+  if (onEnd) {
+    u.onend = () => onEnd();
+    u.onerror = () => onEnd();
+  }
   synth.speak(u);
   return true;
 }

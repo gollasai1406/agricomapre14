@@ -1,6 +1,6 @@
 import { TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import type { PriceStats } from "@/lib/data";
 
 export function trendOf(stats: PriceStats): "down" | "up" | "flat" {

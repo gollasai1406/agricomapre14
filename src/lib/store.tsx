@@ -1,60 +1,67 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { drivers, getListing, getProduct, getSeller, sampleOrders, type Bi, type Lang, type Order, type PaymentMethod } from "./data";
-import { bi, translate, type TKey } from "./i18n";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { drivers, getListing, getSeller, sampleOrders, type Lang, type Order } from "./data";
+import { bi, translate } from "./i18n";
 import { bulkDiscount, deliveryFeeFor, round2 } from "./pricing";
-
-export type CartItem = { productId: string; sellerId: string; qty: number };
-export type CompareKey = `${string}:${string}`;
-
-export type CheckoutDetails = {
-  farmerName: string;
-  phone: string;
-  village: string;
-  mandal: string;
-  pincode: string;
-  instructions: string;
-  payment: PaymentMethod;
-};
-
-type Store = {
-  hydrated: boolean;
-  lang: Lang;
-  langChosen: boolean;
-  setLang: (l: Lang) => void;
-  t: (key: TKey) => string;
-  tb: (value: Bi) => string;
-  cart: CartItem[];
-  addToCart: (item: CartItem) => void;
-  setCartQty: (productId: string, sellerId: string, qty: number) => void;
-  removeFromCart: (productId: string, sellerId: string) => void;
-  orders: Order[];
-  placeOrders: (details: CheckoutDetails) => Order[];
-  compare: CompareKey[];
-  toggleCompare: (key: CompareKey) => boolean;
-  clearCompare: () => void;
-};
-
-const Ctx = createContext<Store | null>(null);
+import { clampToStock } from "./availability";
+import { fetchOrders, fetchProfile, saveOrders, updateProfile, type Profile } from "./cloud";
+import {
+  AppCtx,
+  POST_AUTH_KEY,
+  mergeCarts,
+  parseCart,
+  safeRedirect,
+  type AuthUser,
+  type CartItem,
+  type CheckoutDetails,
+  type CompareKey,
+  type ProfilePatch,
+  type Role,
+  type Store,
+} from "./app-context";
 
 const KEY = "raithu-mitra-v1";
 
 type Persisted = { lang?: Lang | undefined; cart?: CartItem[]; orders?: Order[]; compare?: CompareKey[] };
 
+type SessionUser = { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null | undefined;
+function toUser(u: SessionUser): AuthUser | null {
+  if (!u) return null;
+  const meta = u.user_metadata ?? {};
+  const name = typeof meta["full_name"] === "string" ? meta["full_name"] : typeof meta["name"] === "string" ? meta["name"] : "";
+  return { id: u.id, email: u.email ?? "", name };
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [hydrated, setHydrated] = useState(false);
   const [lang, setLangState] = useState<Lang>("en");
   const [langChosen, setLangChosen] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [userOrders, setUserOrders] = useState<Order[]>([]);
   const [compare, setCompare] = useState<CompareKey[]>([]);
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
+  const ordersRef = useRef(userOrders);
+  ordersRef.current = userOrders;
+  const langChosenRef = useRef(langChosen);
+  langChosenRef.current = langChosen;
+  const hadUserRef = useRef(false);
 
+  // Local (guest) data
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(KEY);
       const data: Persisted = raw ? JSON.parse(raw) : {};
       if (data.lang) setLangState(data.lang);
       setLangChosen(Boolean(data.lang));
-      if (Array.isArray(data.cart)) setCart(data.cart);
+      setCart(parseCart(data.cart));
       if (Array.isArray(data.orders)) setUserOrders(data.orders);
       if (Array.isArray(data.compare)) setCompare(data.compare);
     } catch {
@@ -73,26 +80,119 @@ export function AppProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang === "te" ? "te" : "en";
   }, [lang]);
 
+  // Session
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setUser(toUser(data.session?.user));
+      setAuthReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED" && event !== "INITIAL_SESSION") return;
+      const next = toUser(session?.user);
+      setUser((prev) => (prev?.id === next?.id && prev?.email === next?.email && prev?.name === next?.name ? prev : next));
+      setAuthReady(true);
+      if (event !== "INITIAL_SESSION") void router.invalidate();
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [router]);
+
+  // After any sign-in (password, Google, Lovable), go to the page the user wanted.
+  useEffect(() => {
+    if (!user) return;
+    const target = safeRedirect(window.sessionStorage.getItem(POST_AUTH_KEY));
+    if (!target) return;
+    window.sessionStorage.removeItem(POST_AUTH_KEY);
+    void router.navigate({ href: target, replace: true });
+  }, [user, router]);
+
+  // Load saved account data once per signed-in user; clear private data on sign-out.
+  useEffect(() => {
+    if (!hydrated || !authReady) return;
+    if (!user) {
+      if (hadUserRef.current) {
+        hadUserRef.current = false;
+        setProfile(null);
+        setSyncedFor(null);
+        setCart([]);
+        setUserOrders([]);
+        setCompare([]);
+      }
+      return;
+    }
+    hadUserRef.current = true;
+    if (syncedFor === user.id) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [p, remote] = await Promise.all([fetchProfile(user.id), fetchOrders(user.id)]);
+        if (cancelled) return;
+        const guestOnly = ordersRef.current.filter((o) => !remote.some((r) => r.id === o.id));
+        if (guestOnly.length) await saveOrders(user.id, guestOnly);
+        if (cancelled) return;
+        setCart((local) => mergeCarts(parseCart(p.cart), local));
+        setCompare((local) => (local.length ? local : Array.isArray(p.compare) ? (p.compare as CompareKey[]).slice(0, 3) : []));
+        setUserOrders([...guestOnly, ...remote].sort((a, b) => b.createdAt - a.createdAt));
+        if (!langChosenRef.current && (p.lang === "en" || p.lang === "te")) {
+          setLangState(p.lang);
+          setLangChosen(true);
+        }
+        if (!p.display_name && user.name) {
+          p.display_name = user.name.slice(0, 80);
+          void updateProfile(user.id, { display_name: p.display_name });
+        }
+        setProfile(p);
+        setSyncedFor(user.id);
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) toast.error(translate(lang, "syncFailed"));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, authReady, user, syncedFor]);
+
+  // Keep cart, compare list and language saved to the account.
+  useEffect(() => {
+    if (!user || syncedFor !== user.id) return;
+    const h = setTimeout(() => {
+      updateProfile(user.id, { cart, compare, lang }).catch((e) => console.error(e));
+    }, 700);
+    return () => clearTimeout(h);
+  }, [user, syncedFor, cart, compare, lang]);
+
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     setLangChosen(true);
   }, []);
 
-  const addToCart = useCallback((item: CartItem) => {
-    setCart((prev) => {
-      const i = prev.findIndex((c) => c.productId === item.productId && c.sellerId === item.sellerId);
-      if (i === -1) return [...prev, item];
-      const next = [...prev];
-      const cur = next[i]!;
-      next[i] = { ...cur, qty: cur.qty + item.qty };
-      return next;
-    });
-  }, []);
+  const addToCart = useCallback(
+    (item: CartItem) => {
+      const stock = getListing(item.productId, item.sellerId)?.stock ?? 0;
+      if (stock <= 0) return 0;
+      const existing = cart.find((c) => c.productId === item.productId && c.sellerId === item.sellerId);
+      const qty = clampToStock((existing?.qty ?? 0) + item.qty, stock);
+      setCart((prev) => {
+        const i = prev.findIndex((c) => c.productId === item.productId && c.sellerId === item.sellerId);
+        if (i === -1) return [...prev, { ...item, qty }];
+        const next = [...prev];
+        next[i] = { ...next[i]!, qty };
+        return next;
+      });
+      return qty;
+    },
+    [cart],
+  );
 
   const setCartQty = useCallback((productId: string, sellerId: string, qty: number) => {
-    setCart((prev) =>
-      prev.map((c) => (c.productId === productId && c.sellerId === sellerId ? { ...c, qty: Math.max(1, Math.floor(qty) || 1) } : c)),
-    );
+    const stock = getListing(productId, sellerId)?.stock ?? 0;
+    setCart((prev) => prev.map((c) => (c.productId === productId && c.sellerId === sellerId ? { ...c, qty: Math.max(1, clampToStock(qty, stock)) } : c)));
   }, []);
 
   const removeFromCart = useCallback((productId: string, sellerId: string) => {
@@ -102,7 +202,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const placeOrders = useCallback(
     (details: CheckoutDetails) => {
       const bySeller = new Map<string, CartItem[]>();
-      cart.forEach((c) => bySeller.set(c.sellerId, [...(bySeller.get(c.sellerId) ?? []), c]));
+      cart
+        .filter((c) => (getListing(c.productId, c.sellerId)?.stock ?? 0) > 0)
+        .forEach((c) => bySeller.set(c.sellerId, [...(bySeller.get(c.sellerId) ?? []), c]));
       const now = Date.now();
       const created: Order[] = [];
       let n = 0;
@@ -110,11 +212,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const seller = getSeller(sellerId)!;
         const orderItems = items.map((c) => {
           const l = getListing(c.productId, c.sellerId)!;
-          return { productId: c.productId, sellerId, qty: c.qty, unitPrice: l.price, discount: bulkDiscount(l.price, c.qty, l.bulk) };
+          const qty = clampToStock(c.qty, l.stock);
+          return { productId: c.productId, sellerId, qty, unitPrice: l.price, discount: bulkDiscount(l.price, qty, l.bulk) };
         });
         const fee = details.payment === "pickup" ? 0 : deliveryFeeFor(seller);
         const subtotal = orderItems.reduce((s, i) => s + i.unitPrice * i.qty - i.discount, 0);
-        const id = "RM-" + String(30000 + Math.floor(Math.random() * 69999));
+        const id = "AC-" + String(30000 + Math.floor(Math.random() * 69999));
         created.push({
           id,
           createdAt: now,
@@ -128,9 +231,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       setUserOrders((prev) => [...created, ...prev]);
       setCart([]);
+      if (user) {
+        saveOrders(user.id, created).catch((e) => {
+          console.error(e);
+          toast.error(translate(lang, "syncFailed"));
+        });
+        const patch: ProfilePatch = {};
+        if (!profile?.display_name) patch.display_name = details.farmerName;
+        if (!profile?.phone) patch.phone = details.phone;
+        if (!profile?.village) patch.village = details.village;
+        if (!profile?.mandal) patch.mandal = details.mandal;
+        if (!profile?.pincode) patch.pincode = details.pincode;
+        if (Object.keys(patch).length) {
+          setProfile((p) => (p ? { ...p, ...patch } : p));
+          updateProfile(user.id, patch).catch((e) => console.error(e));
+        }
+      }
       return created;
     },
-    [cart],
+    [cart, user, profile, lang],
   );
 
   const toggleCompare = useCallback(
@@ -145,6 +264,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [compare],
   );
+
+  const saveProfile = useCallback(
+    async (patch: ProfilePatch) => {
+      if (!user) throw new Error("Not signed in");
+      await updateProfile(user.id, patch);
+      setProfile((p) => (p ? { ...p, ...patch } : p));
+    },
+    [user],
+  );
+
+  const setRole = useCallback(
+    async (role: Role) => {
+      if (!user) return false;
+      setProfile((p) => (p ? { ...p, active_role: role } : p));
+      try {
+        await updateProfile(user.id, { active_role: role });
+      } catch (e) {
+        console.error(e);
+      }
+      return true;
+    },
+    [user],
+  );
+
+  const signOut = useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    void router.navigate({ to: "/", replace: true });
+  }, [queryClient, router]);
 
   const value = useMemo<Store>(
     () => ({
@@ -163,23 +312,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       compare,
       toggleCompare,
       clearCompare: () => setCompare([]),
+      authReady,
+      user,
+      profile,
+      cloudSynced: Boolean(user && syncedFor === user.id),
+      role: user && profile?.active_role === "seller" ? "seller" : "buyer",
+      setRole,
+      saveProfile,
+      signOut,
     }),
-    [hydrated, lang, langChosen, setLang, cart, addToCart, setCartQty, removeFromCart, userOrders, placeOrders, compare, toggleCompare],
+    [hydrated, lang, langChosen, setLang, cart, addToCart, setCartQty, removeFromCart, userOrders, placeOrders, compare, toggleCompare, authReady, user, profile, syncedFor, setRole, saveProfile, signOut],
   );
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
-
-export function useApp() {
-  const v = useContext(Ctx);
-  if (!v) throw new Error("useApp must be used inside AppProvider");
-  return v;
-}
-
-export function cartLineCount(cart: CartItem[]) {
-  return cart.reduce((s, c) => s + c.qty, 0);
-}
-
-export function validCartItems(cart: CartItem[]) {
-  return cart.filter((c) => getProduct(c.productId) && getSeller(c.sellerId) && getListing(c.productId, c.sellerId));
+  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

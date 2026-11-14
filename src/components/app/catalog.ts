@@ -1,8 +1,10 @@
 import { getProduct, getSeller, listingsForProduct, type Listing } from "@/lib/data";
-import type { CompareKey } from "@/lib/store";
+import type { CompareKey } from "@/lib/app-context";
 
+/** Cheapest seller that has stock; falls back to the cheapest overall when nobody has stock. */
 export function bestListing(productId: string): Listing {
-  return [...listingsForProduct(productId)].sort((a, b) => a.price - b.price)[0]!;
+  const all = [...listingsForProduct(productId)].sort((a, b) => a.price - b.price);
+  return all.find((l) => l.stock > 0) ?? all[0]!;
 }
 
 export function compareKey(productId: string, sellerId: string): CompareKey {

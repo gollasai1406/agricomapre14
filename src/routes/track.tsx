@@ -7,7 +7,7 @@ import { SpeakButton } from "@/components/app/SpeakButton";
 import { downloadReceipt, paymentLabel, receiptText, whatsappUrl } from "@/components/app/receipt";
 import { getProduct, getSeller, type Order } from "@/lib/data";
 import { formatINR, ORDER_STAGE_MINUTES, orderStage } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 
 type TrackSearch = { id?: string | undefined };
@@ -18,9 +18,9 @@ export const Route = createFileRoute("/track")({
   }),
   head: () => ({
     meta: [
-      { title: "Track Your Order – Raithu Mitra" },
+      { title: "Track Your Order – AgriCompare" },
       { name: "description", content: "Track your fertilizer, seed or pesticide order by order ID or phone number: confirmed, packed, out for village delivery and delivered." },
-      { property: "og:title", content: "Track Your Order – Raithu Mitra" },
+      { property: "og:title", content: "Track Your Order – AgriCompare" },
       { property: "og:description", content: "Live 4-step order tracking with delivery partner details and receipt." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -53,7 +53,7 @@ function TrackPage() {
     const needle = query.trim().toUpperCase();
     if (!needle) return null;
     const digits = needle.replace(/\D/g, "");
-    return orders.filter((o) => o.id.toUpperCase() === needle || o.id.toUpperCase() === `RM-${digits}` || (digits.length >= 10 && o.phone.endsWith(digits.slice(-10))));
+    return orders.filter((o) => o.id.toUpperCase() === needle || o.id.toUpperCase() === `AC-${digits}` || (digits.length >= 10 && o.phone.endsWith(digits.slice(-10))));
   }, [orders, query]);
 
   const recent = orders.filter((o) => orderStage(o, now) < 3).slice(0, 6);
@@ -72,7 +72,7 @@ function TrackPage() {
           go();
         }}
       >
-        <VoiceInput value={q} onChange={setQ} placeholder={t("trackPlaceholder")} sample="RM-24581" icon={<Search />} onSubmit={go} />
+        <VoiceInput value={q} onChange={setQ} placeholder={t("trackPlaceholder")} sample="AC-24581" icon={<Search />} onSubmit={go} />
         <Button type="submit" size="xl" className="h-14">
           {t("find")}
         </Button>

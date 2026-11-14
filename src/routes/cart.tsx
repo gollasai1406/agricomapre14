@@ -7,7 +7,7 @@ import { VoiceInput } from "@/components/app/VoiceInput";
 import { downloadReceipt, receiptText, whatsappUrl } from "@/components/app/receipt";
 import { getListing, getProduct, getSeller, type Order, type PaymentMethod } from "@/lib/data";
 import { bulkDiscount, deliveryFeeFor, formatINR, round2 } from "@/lib/pricing";
-import { useApp, validCartItems, type CheckoutDetails } from "@/lib/store";
+import { useApp, validCartItems, type CheckoutDetails } from "@/lib/app-context";
 import type { TKey } from "@/lib/i18n";
 import { isCheckoutValid } from "@/lib/checkout";
 import { cn } from "@/lib/utils";
@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "My Cart & Buy – Raithu Mitra" },
+      { title: "My Cart & Buy – AgriCompare" },
       { name: "description", content: "Review your fertilizer, seed and pesticide cart, enter delivery details by voice and pay by UPI, Kisan Credit Card, cash on delivery or pick-up." },
-      { property: "og:title", content: "My Cart & Buy – Raithu Mitra" },
+      { property: "og:title", content: "My Cart & Buy – AgriCompare" },
       { property: "og:description", content: "Checkout with UPI, KCC, cash on delivery or shop pick-up." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

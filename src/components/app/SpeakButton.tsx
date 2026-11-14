@@ -1,7 +1,7 @@
 import { Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { speak } from "@/lib/voice";
 
 export function SpeakButton({ text, className, label }: { text: string; className?: string; label?: string }) {

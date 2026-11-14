@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { categories, getSeller, listingsForProduct, priceStats, type Product } from "@/lib/data";
 import { formatINR, quote } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { bestListing, compareKey } from "./catalog";
 import { SpeakButton } from "./SpeakButton";
 import { TrendBadge } from "./TrendBadge";

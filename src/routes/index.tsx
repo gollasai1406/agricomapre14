@@ -7,16 +7,16 @@ import { Sparkline } from "@/components/app/Sparkline";
 import { TrendBadge, trendOf } from "@/components/app/TrendBadge";
 import { categories, getSeller, priceStats, products, todaysOffers } from "@/lib/data";
 import { formatINR, orderStage } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 import heroFields from "@/assets/hero-fields.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Raithu Mitra – Today's Fertilizer, Seed & Pesticide Prices" },
+      { title: "AgriCompare – Today's Fertilizer, Seed & Pesticide Prices" },
       { name: "description", content: "Live minimum, average and maximum prices for Urea, DAP, seeds and pesticides from registered sellers near you. Telugu and English with voice search." },
-      { property: "og:title", content: "Raithu Mitra – Today's Agri Input Prices" },
+      { property: "og:title", content: "AgriCompare – Today's Agri Input Prices" },
       { property: "og:description", content: "Compare Urea, DAP, seed and pesticide prices from registered sellers near you, in Telugu or English." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

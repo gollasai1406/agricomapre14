@@ -12,16 +12,16 @@ import { getCropAdvice } from "@/lib/advisor.functions";
 import { suggestionCost, type Advice, type CropStage } from "@/lib/advisor";
 import { getListing, getProduct, getSeller } from "@/lib/data";
 import { formatINR } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import type { TKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/advisor")({
   head: () => ({
     meta: [
-      { title: "AI Crop Advisor – Raithu Mitra" },
+      { title: "AI Crop Advisor – AgriCompare" },
       { name: "description", content: "Describe your crop, village and problem in Telugu or English and get AI suggestions for the right seeds, fertilizers and pesticides from nearby registered sellers." },
-      { property: "og:title", content: "AI Crop Advisor – Raithu Mitra" },
+      { property: "og:title", content: "AI Crop Advisor – AgriCompare" },
       { property: "og:description", content: "Tell us your crop and problem; get product and nearby seller suggestions instantly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

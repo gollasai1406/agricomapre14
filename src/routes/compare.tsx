@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/app/ProductCard";
 import { bestListing } from "@/components/app/catalog";
 import { categories, getSeller, products, type Category } from "@/lib/data";
 import { quote } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 
 type CompareSearch = { q?: string | undefined; cat?: Category | undefined };
@@ -19,9 +19,9 @@ export const Route = createFileRoute("/compare")({
   }),
   head: () => ({
     meta: [
-      { title: "Compare Prices – Raithu Mitra" },
+      { title: "Compare Prices – AgriCompare" },
       { name: "description", content: "Search and compare seeds, fertilizers, pesticides and organic inputs by lowest price, price per kg and nearest registered seller." },
-      { property: "og:title", content: "Compare Agri Input Prices – Raithu Mitra" },
+      { property: "og:title", content: "Compare Agri Input Prices – AgriCompare" },
       { property: "og:description", content: "Lowest prices, price per kg and offers for seeds, fertilizers and pesticides." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

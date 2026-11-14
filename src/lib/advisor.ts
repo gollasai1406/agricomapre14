@@ -121,7 +121,7 @@ export function sellersNear(location: string): Seller[] {
 
 /** Pick the seller to buy a product from: first preferred seller that stocks it, else the cheapest. */
 export function pickSellerForProduct(productId: string, preferredSellerIds: string[]): string | null {
-  const ls = listingsForProduct(productId);
+  const ls = listingsForProduct(productId).filter((l) => l.stock > 0);
   if (ls.length === 0) return null;
   const preferred = preferredSellerIds.find((id) => ls.some((l) => l.sellerId === id));
   if (preferred) return preferred;
@@ -146,7 +146,7 @@ export function sanitizeAdvice(raw: RawAdvice, location: string): Advice {
 
   if (sellerList.length === 0) {
     sellerList = sellersNear(location)
-      .filter((s) => prods.length === 0 || prods.some((p) => getListing(p.productId, s.id)))
+      .filter((s) => prods.length === 0 || prods.some((p) => (getListing(p.productId, s.id)?.stock ?? 0) > 0))
       .slice(0, 2)
       .map((s) => ({ sellerId: s.id, reason: "" }));
   }
@@ -172,9 +172,10 @@ export function sanitizeAdvice(raw: RawAdvice, location: string): Advice {
 /** Compact catalog the model can choose from (ids, prices, stock, sellers, offers). */
 export function catalogContext(): string {
   const prodLines = products.map((p) => {
-    const ls = listingsForProduct(p.id);
+    const ls = listingsForProduct(p.id).filter((l) => l.stock > 0);
+    if (ls.length === 0) return `- ${p.id} | ${p.name.en} | ${p.category} | ${p.pack.en} | OUT OF STOCK at every seller today — do not suggest`;
     const min = Math.min(...ls.map((l) => l.price));
-    const stockists = ls.map((l) => `${l.sellerId}@₹${l.price}${l.bulk ? ` (bulk: ${l.bulk.minQty}+ ${l.bulk.flatOff ? `₹${l.bulk.flatOff} off` : `${l.bulk.pctOff}% off`})` : ""}`).join(", ");
+    const stockists = ls.map((l) => `${l.sellerId}@₹${l.price} (${l.stock} in stock)`+`${l.bulk ? ` (bulk: ${l.bulk.minQty}+ ${l.bulk.flatOff ? `₹${l.bulk.flatOff} off` : `${l.bulk.pctOff}% off`})` : ""}`).join(", ");
     return `- ${p.id} | ${p.name.en} | ${p.category} | ${p.pack.en} | MRP ₹${p.mrp} | lowest ₹${min} | ${p.description.en} | sold by: ${stockists}`;
   });
   const sellerLines = sellers.map((s) => {
@@ -206,7 +207,7 @@ export function farmerMessage(req: AdviceRequest): string {
 
 export function advisorInstructions(lang: Lang): string {
   return [
-    "You are Raithu Mitra's crop input advisor for small farmers in Andhra Pradesh and Telangana.",
+    "You are AgriCompare's crop input advisor for small farmers in Andhra Pradesh and Telangana.",
     "Recommend ONLY products and sellers from the catalog provided, using their exact ids. Never invent products, brands, prices or sellers.",
     "Match products to the crop, stage and problem. If nothing in the catalog fits a need, say so in notInCatalog instead of forcing a product.",
     "Prefer sellers nearest to the farmer's location (same mandal/district/state, closest pincode) that stock the suggested products; mention price, delivery or offers when relevant.",

@@ -1,7 +1,7 @@
 import { ClientOnly } from "@tanstack/react-router";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatINR } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 
 export function PriceHistoryChart({ data }: { data: { day: number; price: number }[] }) {
   const { lang } = useApp();

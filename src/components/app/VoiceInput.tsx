@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Mic, MicOff, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { createRecognition, spokenToDigits } from "@/lib/voice";
 
 type Props = {
