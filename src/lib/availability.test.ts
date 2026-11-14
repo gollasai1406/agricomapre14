@@ -17,7 +17,7 @@ describe("product availability", () => {
     expect(clampToStock(5, 0)).toBe(0);
   });
 
-  it("hides out-of-stock sellers: Sri Lakshmi (s3) has no BPT 5204 paddy today", () => {
+  it("hides out-of-stock sellers: seller s3 has no BPT 5204 paddy today", () => {
     expect(inStockListings("paddy-bpt5204").map((l) => l.sellerId)).not.toContain("s3");
     expect(productAvailability("paddy-bpt5204")).toMatchObject({ total: 5, available: 4 });
   });

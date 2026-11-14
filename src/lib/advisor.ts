@@ -121,7 +121,7 @@ export function sellersNear(location: string): Seller[] {
 
 /** Pick the seller to buy a product from: first preferred seller that stocks it, else the cheapest. */
 export function pickSellerForProduct(productId: string, preferredSellerIds: string[]): string | null {
-  const ls = listingsForProduct(productId);
+  const ls = listingsForProduct(productId).filter((l) => l.stock > 0);
   if (ls.length === 0) return null;
   const preferred = preferredSellerIds.find((id) => ls.some((l) => l.sellerId === id));
   if (preferred) return preferred;
@@ -146,7 +146,7 @@ export function sanitizeAdvice(raw: RawAdvice, location: string): Advice {
 
   if (sellerList.length === 0) {
     sellerList = sellersNear(location)
-      .filter((s) => prods.length === 0 || prods.some((p) => getListing(p.productId, s.id)))
+      .filter((s) => prods.length === 0 || prods.some((p) => (getListing(p.productId, s.id)?.stock ?? 0) > 0))
       .slice(0, 2)
       .map((s) => ({ sellerId: s.id, reason: "" }));
   }
@@ -172,9 +172,10 @@ export function sanitizeAdvice(raw: RawAdvice, location: string): Advice {
 /** Compact catalog the model can choose from (ids, prices, stock, sellers, offers). */
 export function catalogContext(): string {
   const prodLines = products.map((p) => {
-    const ls = listingsForProduct(p.id);
+    const ls = listingsForProduct(p.id).filter((l) => l.stock > 0);
+    if (ls.length === 0) return `- ${p.id} | ${p.name.en} | ${p.category} | ${p.pack.en} | OUT OF STOCK at every seller today — do not suggest`;
     const min = Math.min(...ls.map((l) => l.price));
-    const stockists = ls.map((l) => `${l.sellerId}@₹${l.price}${l.bulk ? ` (bulk: ${l.bulk.minQty}+ ${l.bulk.flatOff ? `₹${l.bulk.flatOff} off` : `${l.bulk.pctOff}% off`})` : ""}`).join(", ");
+    const stockists = ls.map((l) => `${l.sellerId}@₹${l.price} (${l.stock} in stock)`+`${l.bulk ? ` (bulk: ${l.bulk.minQty}+ ${l.bulk.flatOff ? `₹${l.bulk.flatOff} off` : `${l.bulk.pctOff}% off`})` : ""}`).join(", ");
     return `- ${p.id} | ${p.name.en} | ${p.category} | ${p.pack.en} | MRP ₹${p.mrp} | lowest ₹${min} | ${p.description.en} | sold by: ${stockists}`;
   });
   const sellerLines = sellers.map((s) => {
