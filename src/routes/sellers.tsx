@@ -13,9 +13,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/sellers")({
   head: () => ({
     meta: [
-      { title: "Registered Sellers & Offers – Raithu Mitra" },
+      { title: "Registered Sellers & Offers – AgriCompare" },
       { name: "description", content: "Find government-registered fertilizer, seed and pesticide sellers near your village or pincode, with full address, phone, delivery time and today's offers." },
-      { property: "og:title", content: "Registered Agri Input Sellers Near You – Raithu Mitra" },
+      { property: "og:title", content: "Registered Agri Input Sellers Near You – AgriCompare" },
       { property: "og:description", content: "Sellers by village, mandal or pincode with addresses, offers and delivery details." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

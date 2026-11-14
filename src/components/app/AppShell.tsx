@@ -146,7 +146,7 @@ export function LanguageModal() {
           <Sprout className="size-9" />
         </div>
         <h2 id="lang-title" className="text-center font-display text-3xl font-extrabold text-primary">
-          రైతు మిత్ర · Raithu Mitra
+          AgriCompare
         </h2>
         <p className="mt-2 text-center text-lg font-semibold">మీ భాషను ఎంచుకోండి</p>
         <p className="text-center text-muted-foreground">Choose your language</p>

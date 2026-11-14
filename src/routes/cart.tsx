@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "My Cart & Buy – Raithu Mitra" },
+      { title: "My Cart & Buy – AgriCompare" },
       { name: "description", content: "Review your fertilizer, seed and pesticide cart, enter delivery details by voice and pay by UPI, Kisan Credit Card, cash on delivery or pick-up." },
-      { property: "og:title", content: "My Cart & Buy – Raithu Mitra" },
+      { property: "og:title", content: "My Cart & Buy – AgriCompare" },
       { property: "og:description", content: "Checkout with UPI, KCC, cash on delivery or shop pick-up." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

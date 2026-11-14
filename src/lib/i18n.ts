@@ -1,7 +1,7 @@
 import type { Bi, Lang } from "./data";
 
 const dict = {
-  appName: { en: "Raithu Mitra", te: "రైతు మిత్ర" },
+  appName: { en: "AgriCompare", te: "అగ్రికంపేర్" },
   tagline: { en: "Fertilizer, Seed & Pesticide Price Comparison", te: "ఎరువులు, విత్తనాలు & పురుగుమందుల ధరల పోలిక" },
   navHome: { en: "Home", te: "హోమ్" },
   navCompare: { en: "Compare Prices", te: "ధరల పోలిక" },

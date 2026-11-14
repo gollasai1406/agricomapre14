@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/advisor")({
   head: () => ({
     meta: [
-      { title: "AI Crop Advisor – Raithu Mitra" },
+      { title: "AI Crop Advisor – AgriCompare" },
       { name: "description", content: "Describe your crop, village and problem in Telugu or English and get AI suggestions for the right seeds, fertilizers and pesticides from nearby registered sellers." },
-      { property: "og:title", content: "AI Crop Advisor – Raithu Mitra" },
+      { property: "og:title", content: "AI Crop Advisor – AgriCompare" },
       { property: "og:description", content: "Tell us your crop and problem; get product and nearby seller suggestions instantly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

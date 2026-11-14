@@ -354,7 +354,7 @@ export const listings: Listing[] = [
   { productId: "dap-50", sellerId: "s2", price: 1345, stock: 180, offers: [off("Free tractor delivery within 20 km", "20 కి.మీ లోపు ఉచిత ట్రాక్టర్ డెలివరీ")] },
   { productId: "dap-50", sellerId: "s3", price: 1350, stock: 90, bulk: { minQty: 4, flatOff: 120 }, offers: [off("Buy 4 bags get ₹120 off", "4 బస్తాలకు ₹120 తగ్గింపు")] },
   { productId: "dap-50", sellerId: "s4", price: 1335, stock: 400, bulk: { minQty: 10, pctOff: 2 }, offers: [off("2% off on 10+ bags", "10+ బస్తాలకు 2% తగ్గింపు")] },
-  { productId: "dap-50", sellerId: "s5", price: 1350, stock: 75, offers: [off("Free soil testing kit coupon", "ఉచిత నేల పరీక్ష కిట్ కూపన్")] },
+  { productId: "dap-50", sellerId: "s5", price: 1350, stock: 18, offers: [off("Free soil testing kit coupon", "ఉచిత నేల పరీక్ష కిట్ కూపన్")] },
   // NPK
   { productId: "npk-191919", sellerId: "s1", price: 185, stock: 140, bulk: { minQty: 10, pctOff: 5 }, offers: [off("5% off on 10+ packs", "10+ ప్యాకెట్లకు 5% తగ్గింపు")] },
   { productId: "npk-191919", sellerId: "s2", price: 195, stock: 100, offers: [off("Free drip dosage chart", "ఉచిత డ్రిప్ మోతాదు పట్టిక")] },
@@ -364,7 +364,7 @@ export const listings: Listing[] = [
   // Paddy seeds
   { productId: "paddy-bpt5204", sellerId: "s1", price: 1150, stock: 90, bulk: { minQty: 4, flatOff: 200 }, offers: [off("Buy 4 bags get ₹200 off", "4 బస్తాలకు ₹200 తగ్గింపు")] },
   { productId: "paddy-bpt5204", sellerId: "s2", price: 1120, stock: 60, offers: [off("Free seed treatment chemical", "ఉచిత విత్తన శుద్ధి మందు")] },
-  { productId: "paddy-bpt5204", sellerId: "s3", price: 1180, stock: 40, offers: [off("Germination guarantee 85%+", "85%+ మొలక హామీ")] },
+  { productId: "paddy-bpt5204", sellerId: "s3", price: 1180, stock: 0, offers: [off("Germination guarantee 85%+", "85%+ మొలక హామీ")] },
   { productId: "paddy-bpt5204", sellerId: "s4", price: 1100, stock: 150, bulk: { minQty: 10, pctOff: 4 }, offers: [off("4% off on 10+ bags", "10+ బస్తాలకు 4% తగ్గింపు")] },
   { productId: "paddy-bpt5204", sellerId: "s5", price: 1135, stock: 70, bulk: { minQty: 3, flatOff: 100 }, offers: [off("Buy 3 bags get ₹100 off", "3 బస్తాలకు ₹100 తగ్గింపు")] },
   // Bt cotton
@@ -372,22 +372,22 @@ export const listings: Listing[] = [
   { productId: "cotton-bt", sellerId: "s2", price: 880, stock: 320, bulk: { minQty: 5, flatOff: 150 }, offers: [off("Buy 5 packets get ₹150 off", "5 ప్యాకెట్లకు ₹150 తగ్గింపు")] },
   { productId: "cotton-bt", sellerId: "s3", price: 895, stock: 110, offers: [off("Free pheromone trap", "ఉచిత ఫెరోమోన్ ట్రాప్")] },
   { productId: "cotton-bt", sellerId: "s4", price: 870, stock: 500, bulk: { minQty: 10, pctOff: 3 }, offers: [off("3% off on 10+ packets", "10+ ప్యాకెట్లకు 3% తగ్గింపు")] },
-  { productId: "cotton-bt", sellerId: "s5", price: 890, stock: 90, offers: [off("Free delivery within 12 km", "12 కి.మీ లోపు ఉచిత డెలివరీ")] },
+  { productId: "cotton-bt", sellerId: "s5", price: 890, stock: 0, offers: [off("Free delivery within 12 km", "12 కి.మీ లోపు ఉచిత డెలివరీ")] },
   // Neem oil
   { productId: "neem-oil", sellerId: "s1", price: 380, stock: 70, bulk: { minQty: 3, flatOff: 60 }, offers: [off("Buy 3 bottles get ₹60 off", "3 సీసాలకు ₹60 తగ్గింపు")] },
   { productId: "neem-oil", sellerId: "s2", price: 360, stock: 90, offers: [off("Free sticker-spreader 100 ml", "ఉచిత స్టిక్కర్ 100 మి.లీ")] },
-  { productId: "neem-oil", sellerId: "s3", price: 395, stock: 30, offers: [off("Organic certified stock", "సేంద్రియ ధృవీకరణ స్టాక్")] },
+  { productId: "neem-oil", sellerId: "s3", price: 395, stock: 0, offers: [off("Organic certified stock", "సేంద్రియ ధృవీకరణ స్టాక్")] },
   { productId: "neem-oil", sellerId: "s4", price: 370, stock: 45, bulk: { minQty: 5, pctOff: 8 }, offers: [off("8% off on 5+ bottles", "5+ సీసాలకు 8% తగ్గింపు")] },
   { productId: "neem-oil", sellerId: "s5", price: 350, stock: 120, offers: [off("Free spray advice from agronomist", "వ్యవసాయ నిపుణుడి ఉచిత సలహా")] },
   // Chlorpyrifos
   { productId: "chlorpyrifos", sellerId: "s1", price: 430, stock: 60, offers: [off("Free safety gloves", "ఉచిత రక్షణ చేతి తొడుగులు")] },
-  { productId: "chlorpyrifos", sellerId: "s2", price: 445, stock: 40, bulk: { minQty: 3, flatOff: 75 }, offers: [off("Buy 3 bottles get ₹75 off", "3 సీసాలకు ₹75 తగ్గింపు")] },
+  { productId: "chlorpyrifos", sellerId: "s2", price: 445, stock: 6, bulk: { minQty: 3, flatOff: 75 }, offers: [off("Buy 3 bottles get ₹75 off", "3 సీసాలకు ₹75 తగ్గింపు")] },
   { productId: "chlorpyrifos", sellerId: "s4", price: 410, stock: 150, bulk: { minQty: 6, pctOff: 5 }, offers: [off("5% off on 6+ bottles", "6+ సీసాలకు 5% తగ్గింపు")] },
   { productId: "chlorpyrifos", sellerId: "s5", price: 425, stock: 55, offers: [off("Free face mask", "ఉచిత ముఖ మాస్క్")] },
   // Glyphosate
   { productId: "glyphosate", sellerId: "s1", price: 470, stock: 80, bulk: { minQty: 4, flatOff: 100 }, offers: [off("Buy 4 bottles get ₹100 off", "4 సీసాలకు ₹100 తగ్గింపు")] },
   { productId: "glyphosate", sellerId: "s2", price: 455, stock: 65, offers: [off("Free flat-fan spray nozzle", "ఉచిత ఫ్లాట్-ఫ్యాన్ నాజిల్")] },
-  { productId: "glyphosate", sellerId: "s3", price: 480, stock: 25, offers: [off("Genuine Bayer stock", "అసలైన బేయర్ స్టాక్")] },
+  { productId: "glyphosate", sellerId: "s3", price: 480, stock: 0, offers: [off("Genuine Bayer stock", "అసలైన బేయర్ స్టాక్")] },
   { productId: "glyphosate", sellerId: "s4", price: 445, stock: 110, bulk: { minQty: 5, pctOff: 4 }, offers: [off("4% off on 5+ bottles", "5+ సీసాలకు 4% తగ్గింపు")] },
   // Vermicompost
   { productId: "vermicompost", sellerId: "s1", price: 340, stock: 200, bulk: { minQty: 10, flatOff: 300 }, offers: [off("Buy 10 bags get ₹300 off", "10 బస్తాలకు ₹300 తగ్గింపు")] },

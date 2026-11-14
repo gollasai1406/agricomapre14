@@ -20,9 +20,9 @@ export const Route = createFileRoute("/product/$productId")({
   },
   head: ({ loaderData }) => {
     const p = loaderData ? getProduct(loaderData.productId) : undefined;
-    if (!p) return { meta: [{ title: "Product unavailable – Raithu Mitra" }, { name: "robots", content: "noindex" }] };
+    if (!p) return { meta: [{ title: "Product unavailable – AgriCompare" }, { name: "robots", content: "noindex" }] };
     const s = priceStats(p.id);
-    const title = `${p.name.en} ${p.pack.en} – compare ${listingsForProduct(p.id).length} sellers | Raithu Mitra`;
+    const title = `${p.name.en} ${p.pack.en} – compare ${listingsForProduct(p.id).length} sellers | AgriCompare`;
     const desc = `${p.name.en} (${p.name.te}) from ₹${s.min}. Compare price, offers and delivery across registered sellers in Andhra Pradesh and Telangana.`;
     return {
       meta: [

@@ -18,9 +18,9 @@ export const Route = createFileRoute("/track")({
   }),
   head: () => ({
     meta: [
-      { title: "Track Your Order – Raithu Mitra" },
+      { title: "Track Your Order – AgriCompare" },
       { name: "description", content: "Track your fertilizer, seed or pesticide order by order ID or phone number: confirmed, packed, out for village delivery and delivered." },
-      { property: "og:title", content: "Track Your Order – Raithu Mitra" },
+      { property: "og:title", content: "Track Your Order – AgriCompare" },
       { property: "og:description", content: "Live 4-step order tracking with delivery partner details and receipt." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
