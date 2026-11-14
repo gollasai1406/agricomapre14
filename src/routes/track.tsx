@@ -53,7 +53,7 @@ function TrackPage() {
     const needle = query.trim().toUpperCase();
     if (!needle) return null;
     const digits = needle.replace(/\D/g, "");
-    return orders.filter((o) => o.id.toUpperCase() === needle || o.id.toUpperCase() === `RM-${digits}` || (digits.length >= 10 && o.phone.endsWith(digits.slice(-10))));
+    return orders.filter((o) => o.id.toUpperCase() === needle || o.id.toUpperCase() === `AC-${digits}` || (digits.length >= 10 && o.phone.endsWith(digits.slice(-10))));
   }, [orders, query]);
 
   const recent = orders.filter((o) => orderStage(o, now) < 3).slice(0, 6);
@@ -72,7 +72,7 @@ function TrackPage() {
           go();
         }}
       >
-        <VoiceInput value={q} onChange={setQ} placeholder={t("trackPlaceholder")} sample="RM-24581" icon={<Search />} onSubmit={go} />
+        <VoiceInput value={q} onChange={setQ} placeholder={t("trackPlaceholder")} sample="AC-24581" icon={<Search />} onSubmit={go} />
         <Button type="submit" size="xl" className="h-14">
           {t("find")}
         </Button>

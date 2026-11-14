@@ -108,7 +108,7 @@ const dict = {
   shareReceipt: { en: "Share on WhatsApp", te: "వాట్సాప్‌లో పంపండి" },
   trackThis: { en: "Track this order", te: "ఈ ఆర్డర్ ట్రాక్ చేయండి" },
   trackTitle: { en: "Track your order", te: "మీ ఆర్డర్ ట్రాక్ చేయండి" },
-  trackPlaceholder: { en: "Order ID (RM-24581) or phone number", te: "ఆర్డర్ ఐడీ (RM-24581) లేదా ఫోన్ నంబర్" },
+  trackPlaceholder: { en: "Order ID (AC-24581) or phone number", te: "ఆర్డర్ ఐడీ (AC-24581) లేదా ఫోన్ నంబర్" },
   find: { en: "Find", te: "కనుగొను" },
   myOrders: { en: "My active orders", te: "నా ఆర్డర్లు" },
   notFound: { en: "No order found with that ID or phone number.", te: "ఆ ఐడీ లేదా ఫోన్‌తో ఆర్డర్ దొరకలేదు." },

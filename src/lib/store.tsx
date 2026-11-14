@@ -114,7 +114,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         });
         const fee = details.payment === "pickup" ? 0 : deliveryFeeFor(seller);
         const subtotal = orderItems.reduce((s, i) => s + i.unitPrice * i.qty - i.discount, 0);
-        const id = "RM-" + String(30000 + Math.floor(Math.random() * 69999));
+        const id = "AC-" + String(30000 + Math.floor(Math.random() * 69999));
         created.push({
           id,
           createdAt: now,

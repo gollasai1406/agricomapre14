@@ -508,7 +508,7 @@ export type Order = {
 
 export const sampleOrders: Order[] = [
   {
-    id: "RM-24581",
+    id: "AC-24581",
     createdAt: Date.UTC(2026, 10, 12, 3, 30),
     farmerName: "Ramesh Naidu",
     phone: "9876543210",
@@ -530,7 +530,7 @@ export const sampleOrders: Order[] = [
     sample: true,
   },
   {
-    id: "RM-24597",
+    id: "AC-24597",
     createdAt: Date.UTC(2026, 10, 12, 5, 10),
     farmerName: "Lakshmi Devi",
     phone: "9123456780",
