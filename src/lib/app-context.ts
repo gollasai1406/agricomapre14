@@ -54,6 +54,9 @@ export type Store = {
   signOut: () => Promise<void>;
 };
 
+/** sessionStorage key holding the page to open after sign-in. */
+export const POST_AUTH_KEY = "agricompare-post-auth";
+
 export const AppCtx = createContext<Store | null>(null);
 
 export function useApp() {

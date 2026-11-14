@@ -10,6 +10,7 @@ import { clampToStock } from "./availability";
 import { fetchOrders, fetchProfile, saveOrders, updateProfile, type Profile } from "./cloud";
 import {
   AppCtx,
+  POST_AUTH_KEY,
   mergeCarts,
   parseCart,
   safeRedirect,
@@ -23,7 +24,6 @@ import {
 } from "./app-context";
 
 const KEY = "raithu-mitra-v1";
-export const POST_AUTH_KEY = "agricompare-post-auth";
 
 type Persisted = { lang?: Lang | undefined; cart?: CartItem[]; orders?: Order[]; compare?: CompareKey[] };
 
