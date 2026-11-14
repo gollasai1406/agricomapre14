@@ -9,7 +9,7 @@ import { SellerListingCard } from "@/components/app/SellerListingCard";
 import { TrendBadge } from "@/components/app/TrendBadge";
 import { categories, getProduct, getSeller, listingsForProduct, priceStats } from "@/lib/data";
 import { formatINR, quote } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/product/$productId")({

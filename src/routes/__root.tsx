@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { AppProvider } from "../lib/store";
+import { AppProvider } from "../lib/app-context";
 import { BottomNav, LanguageModal, TopBar } from "../components/app/AppShell";
 import { CompareBar } from "../components/app/CompareBar";
 import { Toaster } from "../components/ui/sonner";

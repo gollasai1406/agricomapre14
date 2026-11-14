@@ -4,7 +4,7 @@ import { MapPin, Scale, ShoppingCart, Tag, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { formatINR, quote } from "@/lib/pricing";
 import { resolveCompareKey } from "./catalog";
 

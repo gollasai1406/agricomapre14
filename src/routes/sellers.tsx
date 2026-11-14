@@ -7,7 +7,7 @@ import { SpeakButton } from "@/components/app/SpeakButton";
 import { mapsUrl } from "@/components/app/catalog";
 import { getProduct, listingsForSeller, sellers, todaysOffers, type Seller } from "@/lib/data";
 import { formatINR } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sellers")({

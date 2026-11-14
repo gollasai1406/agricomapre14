@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Sparkles, Sprout, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { cartLineCount, useApp } from "@/lib/store";
+import { cartLineCount, useApp } from "@/lib/app-context";
 import { speak } from "@/lib/voice";
 import { navItems } from "./nav";
 import heroFields from "@/assets/hero-fields.jpg";

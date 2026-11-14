@@ -12,7 +12,7 @@ import { getCropAdvice } from "@/lib/advisor.functions";
 import { suggestionCost, type Advice, type CropStage } from "@/lib/advisor";
 import { getListing, getProduct, getSeller } from "@/lib/data";
 import { formatINR } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import type { TKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 

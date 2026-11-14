@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Listing, Product, Seller } from "@/lib/data";
 import { formatINR, quote } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { compareKey, mapsUrl } from "./catalog";
 import { SpeakButton } from "./SpeakButton";
 

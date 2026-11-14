@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/app/ProductCard";
 import { bestListing } from "@/components/app/catalog";
 import { categories, getSeller, products, type Category } from "@/lib/data";
 import { quote } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 
 type CompareSearch = { q?: string | undefined; cat?: Category | undefined };

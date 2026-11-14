@@ -7,7 +7,7 @@ import { SpeakButton } from "@/components/app/SpeakButton";
 import { downloadReceipt, paymentLabel, receiptText, whatsappUrl } from "@/components/app/receipt";
 import { getProduct, getSeller, type Order } from "@/lib/data";
 import { formatINR, ORDER_STAGE_MINUTES, orderStage } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 
 type TrackSearch = { id?: string | undefined };

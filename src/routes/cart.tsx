@@ -7,7 +7,7 @@ import { VoiceInput } from "@/components/app/VoiceInput";
 import { downloadReceipt, receiptText, whatsappUrl } from "@/components/app/receipt";
 import { getListing, getProduct, getSeller, type Order, type PaymentMethod } from "@/lib/data";
 import { bulkDiscount, deliveryFeeFor, formatINR, round2 } from "@/lib/pricing";
-import { useApp, validCartItems, type CheckoutDetails } from "@/lib/store";
+import { useApp, validCartItems, type CheckoutDetails } from "@/lib/app-context";
 import type { TKey } from "@/lib/i18n";
 import { isCheckoutValid } from "@/lib/checkout";
 import { cn } from "@/lib/utils";

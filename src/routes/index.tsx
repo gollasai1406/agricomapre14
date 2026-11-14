@@ -7,7 +7,7 @@ import { Sparkline } from "@/components/app/Sparkline";
 import { TrendBadge, trendOf } from "@/components/app/TrendBadge";
 import { categories, getSeller, priceStats, products, todaysOffers } from "@/lib/data";
 import { formatINR, orderStage } from "@/lib/pricing";
-import { useApp } from "@/lib/store";
+import { useApp } from "@/lib/app-context";
 import { cn } from "@/lib/utils";
 import heroFields from "@/assets/hero-fields.jpg";
 
