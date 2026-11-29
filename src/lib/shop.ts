@@ -1,4 +1,5 @@
-import type { ShopInput } from "./cloud";
+import type { Shop, ShopInput } from "./cloud";
+import { normalizeDemoPhone } from "./demo-auth";
 
 export type ShopForm = {
   name: string;
@@ -21,26 +22,62 @@ export const emptyShopForm: ShopForm = {
   state: "Andhra Pradesh", pincode: "", hours: "", delivery_km: "0", description: "",
 };
 
+/** Convert an existing shop record into editable form state. */
+export function shopToForm(s: Shop): ShopForm {
+  return {
+    name: s.name,
+    owner_name: s.owner_name,
+    phone: s.phone,
+    license: s.license,
+    street: s.street,
+    village: s.village,
+    mandal: s.mandal,
+    district: s.district,
+    state: s.state === "Telangana" ? "Telangana" : "Andhra Pradesh",
+    pincode: s.pincode,
+    hours: s.hours,
+    delivery_km: String(s.delivery_km ?? 0),
+    description: s.description,
+  };
+}
+
 /** Shop name, owner, a 10-digit mobile (6-9 start), village, mandal, district and a 6-digit pincode are required. */
 export function shopFormErrors(f: ShopForm): (keyof ShopForm)[] {
   const errs: (keyof ShopForm)[] = [];
-  if (f.name.trim().length < 2) errs.push("name");
-  if (f.owner_name.trim().length < 2) errs.push("owner_name");
-  if (!/^[6-9]\d{9}$/.test(f.phone)) errs.push("phone");
-  if (!f.village.trim()) errs.push("village");
-  if (!f.mandal.trim()) errs.push("mandal");
-  if (!f.district.trim()) errs.push("district");
-  if (!/^\d{6}$/.test(f.pincode)) errs.push("pincode");
-  const km = Number(f.delivery_km || 0);
+  const name = f.name.trim();
+  const owner = f.owner_name.trim();
+  const phone = normalizeDemoPhone(f.phone);
+  const village = f.village.trim();
+  const mandal = f.mandal.trim();
+  const district = f.district.trim();
+  const pincode = f.pincode.trim();
+  if (name.length < 2 || name.length > 80) errs.push("name");
+  if (owner.length < 2 || owner.length > 80) errs.push("owner_name");
+  if (!/^[6-9]\d{9}$/.test(phone)) errs.push("phone");
+  if (!village || village.length > 80) errs.push("village");
+  if (!mandal || mandal.length > 60) errs.push("mandal");
+  if (!district || district.length > 60) errs.push("district");
+  if (!/^\d{6}$/.test(pincode)) errs.push("pincode");
+  const km = Number(f.delivery_km === "" ? 0 : f.delivery_km);
   if (!Number.isInteger(km) || km < 0 || km > 100) errs.push("delivery_km");
   return errs;
 }
 
 export function toShopInput(f: ShopForm): ShopInput {
   return {
-    name: f.name.trim(), owner_name: f.owner_name.trim(), phone: f.phone, license: f.license.trim(), street: f.street.trim(),
-    village: f.village.trim(), mandal: f.mandal.trim(), district: f.district.trim(), state: f.state, pincode: f.pincode,
-    hours: f.hours.trim(), delivery_km: Number(f.delivery_km || 0), description: f.description.trim(),
+    name: f.name.trim().slice(0, 80),
+    owner_name: f.owner_name.trim().slice(0, 80),
+    phone: normalizeDemoPhone(f.phone),
+    license: f.license.trim().slice(0, 40),
+    street: f.street.trim().slice(0, 120),
+    village: f.village.trim().slice(0, 80),
+    mandal: f.mandal.trim().slice(0, 60),
+    district: f.district.trim().slice(0, 60),
+    state: f.state,
+    pincode: f.pincode.trim(),
+    hours: f.hours.trim().slice(0, 60),
+    delivery_km: Number(f.delivery_km || 0),
+    description: f.description.trim().slice(0, 500),
   };
 }
 

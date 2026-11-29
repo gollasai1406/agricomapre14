@@ -26,7 +26,7 @@ import {
 
 const KEY = "raithu-mitra-v1";
 
-type Persisted = { lang?: Lang | undefined; cart?: CartItem[]; orders?: Order[]; compare?: CompareKey[] };
+type Persisted = { lang?: Lang | undefined; cart?: CartItem[]; orders?: Order[]; compare?: CompareKey[]; role?: Role | undefined };
 
 type SessionUser = { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null | undefined;
 function toUser(u: SessionUser): AuthUser | null {
@@ -45,6 +45,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [userOrders, setUserOrders] = useState<Order[]>([]);
   const [compare, setCompare] = useState<CompareKey[]>([]);
+  const [guestRole, setGuestRole] = useState<Role>("buyer");
   const [authReady, setAuthReady] = useState(false);
   const [cloudUser, setCloudUser] = useState<AuthUser | null>(null);
   const [demoAccount, setDemoAccount] = useState<AuthUser | null>(null);
@@ -67,6 +68,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCart(parseCart(data.cart));
       if (Array.isArray(data.orders)) setUserOrders(data.orders);
       if (Array.isArray(data.compare)) setCompare(data.compare);
+      if (data.role === "seller" || data.role === "buyer") setGuestRole(data.role);
       const demo = readDemoSession();
       if (demo) setDemoAccount(demoUser(demo));
     } catch {
@@ -77,9 +79,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    const data: Persisted = { lang: langChosen ? lang : undefined, cart, orders: userOrders, compare };
+    const data: Persisted = { lang: langChosen ? lang : undefined, cart, orders: userOrders, compare, role: guestRole };
     window.localStorage.setItem(KEY, JSON.stringify(data));
-  }, [hydrated, lang, langChosen, cart, userOrders, compare]);
+  }, [hydrated, lang, langChosen, cart, userOrders, compare, guestRole]);
 
   useEffect(() => {
     document.documentElement.lang = lang === "te" ? "te" : "en";
@@ -295,7 +297,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setRole = useCallback(
     async (role: Role) => {
-      if (!user) return false;
+      if (!user) {
+        setGuestRole(role);
+        return true;
+      }
       if (user.isDemo) {
         setProfile((p) => (p ? updateDemoProfile(p, { active_role: role }) : p));
         return true;
@@ -352,13 +357,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       user,
       profile,
       cloudSynced: Boolean(user && !user.isDemo && syncedFor === user.id),
-      role: user && profile?.active_role === "seller" ? "seller" : "buyer",
+      role: user ? (profile?.active_role === "seller" ? "seller" : "buyer") : guestRole,
       setRole,
       saveProfile,
       startDemoSession,
       signOut,
     }),
-    [hydrated, lang, langChosen, setLang, cart, addToCart, setCartQty, removeFromCart, userOrders, placeOrders, compare, toggleCompare, authReady, user, profile, syncedFor, setRole, saveProfile, startDemoSession, signOut],
+    [hydrated, lang, langChosen, setLang, cart, addToCart, setCartQty, removeFromCart, userOrders, placeOrders, compare, toggleCompare, authReady, user, profile, syncedFor, guestRole, setRole, saveProfile, startDemoSession, signOut],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
