@@ -10,9 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdvisorRouteImport } from './routes/advisor'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SellersRouteImport } from './routes/sellers'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
@@ -22,9 +25,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdvisorRoute = AdvisorRouteImport.update({
   id: '/advisor',
   path: '/advisor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -35,6 +48,11 @@ const CartRoute = CartRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SellersRoute = SellersRouteImport.update({
@@ -55,18 +73,24 @@ const ProductProductIdRoute = ProductProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/advisor': typeof AdvisorRoute
+  '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/compare': typeof CompareRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sellers': typeof SellersRoute
   '/track': typeof TrackRoute
   '/product/$productId': typeof ProductProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/advisor': typeof AdvisorRoute
+  '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/compare': typeof CompareRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sellers': typeof SellersRoute
   '/track': typeof TrackRoute
   '/product/$productId': typeof ProductProductIdRoute
@@ -74,9 +98,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/advisor': typeof AdvisorRoute
+  '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/compare': typeof CompareRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sellers': typeof SellersRoute
   '/track': typeof TrackRoute
   '/product/$productId': typeof ProductProductIdRoute
@@ -85,27 +112,36 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/advisor'
+    | '/auth'
     | '/cart'
     | '/compare'
+    | '/reset-password'
     | '/sellers'
     | '/track'
     | '/product/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/advisor'
+    | '/auth'
     | '/cart'
     | '/compare'
+    | '/reset-password'
     | '/sellers'
     | '/track'
     | '/product/$productId'
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/advisor'
+    | '/auth'
     | '/cart'
     | '/compare'
+    | '/reset-password'
     | '/sellers'
     | '/track'
     | '/product/$productId'
@@ -113,9 +149,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   AdvisorRoute: typeof AdvisorRoute
+  AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
   CompareRoute: typeof CompareRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SellersRoute: typeof SellersRoute
   TrackRoute: typeof TrackRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
@@ -130,11 +169,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/advisor': {
       id: '/advisor'
       path: '/advisor'
       fullPath: '/advisor'
       preLoaderRoute: typeof AdvisorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -149,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sellers': {
@@ -177,9 +237,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   AdvisorRoute: AdvisorRoute,
+  AuthRoute: AuthRoute,
   CartRoute: CartRoute,
   CompareRoute: CompareRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SellersRoute: SellersRoute,
   TrackRoute: TrackRoute,
   ProductProductIdRoute: ProductProductIdRoute,

@@ -31,4 +31,4 @@ use the editor.
 
 ## Project rules
 - AI Crop Advisor calls the AI gateway only from the `getCropAdvice` server function with a strict JSON schema whose ids are enums of the catalog; every model answer passes through `sanitizeAdvice` so the UI never shows products or sellers that don't exist.
-- Catalog, cart and orders live in client code/localStorage (no backend yet); keep catalog helpers pure so both the server function and pages can share them.
+- Keep catalog helpers pure so both the server function and pages can share them. Cloud accounts sync profiles, carts and orders through Lovable Cloud; the explicitly labelled mobile OTP demo uses a fixed visible code and browser-only sessions, never production phone authentication.

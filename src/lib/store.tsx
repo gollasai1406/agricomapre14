@@ -8,6 +8,7 @@ import { bi, translate } from "./i18n";
 import { bulkDiscount, deliveryFeeFor, round2 } from "./pricing";
 import { clampToStock } from "./availability";
 import { fetchOrders, fetchProfile, saveOrders, updateProfile, type Profile } from "./cloud";
+import { clearDemoSession, demoUser, readDemoProfile, readDemoSession, updateDemoProfile, writeDemoProfile, writeDemoSession } from "./demo-auth";
 import {
   AppCtx,
   POST_AUTH_KEY,
@@ -45,8 +46,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [userOrders, setUserOrders] = useState<Order[]>([]);
   const [compare, setCompare] = useState<CompareKey[]>([]);
   const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [cloudUser, setCloudUser] = useState<AuthUser | null>(null);
+  const [demoAccount, setDemoAccount] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const user = cloudUser ?? demoAccount;
   const [syncedFor, setSyncedFor] = useState<string | null>(null);
   const ordersRef = useRef(userOrders);
   ordersRef.current = userOrders;
@@ -64,6 +67,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCart(parseCart(data.cart));
       if (Array.isArray(data.orders)) setUserOrders(data.orders);
       if (Array.isArray(data.compare)) setCompare(data.compare);
+      const demo = readDemoSession();
+      if (demo) setDemoAccount(demoUser(demo));
     } catch {
       setLangChosen(false);
     }
@@ -85,13 +90,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      setUser(toUser(data.session?.user));
+      setCloudUser(toUser(data.session?.user));
       setAuthReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED" && event !== "INITIAL_SESSION") return;
       const next = toUser(session?.user);
-      setUser((prev) => (prev?.id === next?.id && prev?.email === next?.email && prev?.name === next?.name ? prev : next));
+      setCloudUser((prev) => (prev?.id === next?.id && prev?.email === next?.email && prev?.name === next?.name ? prev : next));
       setAuthReady(true);
       if (event !== "INITIAL_SESSION") void router.invalidate();
     });
@@ -126,6 +131,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     hadUserRef.current = true;
     if (syncedFor === user.id) return;
+    if (user.isDemo) {
+      const session = readDemoSession() ?? { phone: user.phone ?? "", name: user.name };
+      setProfile(readDemoProfile(session));
+      setSyncedFor(user.id);
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
@@ -160,7 +171,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Keep cart, compare list and language saved to the account.
   useEffect(() => {
-    if (!user || syncedFor !== user.id) return;
+    if (!user || user.isDemo || syncedFor !== user.id) return;
     const h = setTimeout(() => {
       updateProfile(user.id, { cart, compare, lang }).catch((e) => console.error(e));
     }, 700);
@@ -231,20 +242,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
       setUserOrders((prev) => [...created, ...prev]);
       setCart([]);
-      if (user) {
+      if (user && !user.isDemo) {
         saveOrders(user.id, created).catch((e) => {
           console.error(e);
           toast.error(translate(lang, "syncFailed"));
         });
+      }
+      if (user) {
         const patch: ProfilePatch = {};
         if (!profile?.display_name) patch.display_name = details.farmerName;
         if (!profile?.phone) patch.phone = details.phone;
         if (!profile?.village) patch.village = details.village;
         if (!profile?.mandal) patch.mandal = details.mandal;
         if (!profile?.pincode) patch.pincode = details.pincode;
-        if (Object.keys(patch).length) {
-          setProfile((p) => (p ? { ...p, ...patch } : p));
-          updateProfile(user.id, patch).catch((e) => console.error(e));
+        if (Object.keys(patch).length && profile) {
+          const next = { ...profile, ...patch };
+          setProfile(next);
+          if (user.isDemo) writeDemoProfile(next);
+          else updateProfile(user.id, patch).catch((e) => console.error(e));
         }
       }
       return created;
@@ -268,6 +283,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saveProfile = useCallback(
     async (patch: ProfilePatch) => {
       if (!user) throw new Error("Not signed in");
+      if (user.isDemo) {
+        setProfile((p) => (p ? updateDemoProfile(p, patch) : p));
+        return;
+      }
       await updateProfile(user.id, patch);
       setProfile((p) => (p ? { ...p, ...patch } : p));
     },
@@ -277,6 +296,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setRole = useCallback(
     async (role: Role) => {
       if (!user) return false;
+      if (user.isDemo) {
+        setProfile((p) => (p ? updateDemoProfile(p, { active_role: role }) : p));
+        return true;
+      }
       setProfile((p) => (p ? { ...p, active_role: role } : p));
       try {
         await updateProfile(user.id, { active_role: role });
@@ -288,12 +311,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
+  const startDemoSession = useCallback((name: string, phone: string) => {
+    const session = writeDemoSession(phone, name);
+    setProfile(null);
+    setSyncedFor(null);
+    setDemoAccount(demoUser(session));
+    setAuthReady(true);
+  }, []);
+
   const signOut = useCallback(async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    if (user?.isDemo) {
+      clearDemoSession();
+      setDemoAccount(null);
+    } else {
+      await supabase.auth.signOut();
+    }
     void router.navigate({ to: "/", replace: true });
-  }, [queryClient, router]);
+  }, [queryClient, router, user]);
 
   const value = useMemo<Store>(
     () => ({
@@ -315,13 +351,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       authReady,
       user,
       profile,
-      cloudSynced: Boolean(user && syncedFor === user.id),
+      cloudSynced: Boolean(user && !user.isDemo && syncedFor === user.id),
       role: user && profile?.active_role === "seller" ? "seller" : "buyer",
       setRole,
       saveProfile,
+      startDemoSession,
       signOut,
     }),
-    [hydrated, lang, langChosen, setLang, cart, addToCart, setCartQty, removeFromCart, userOrders, placeOrders, compare, toggleCompare, authReady, user, profile, syncedFor, setRole, saveProfile, signOut],
+    [hydrated, lang, langChosen, setLang, cart, addToCart, setCartQty, removeFromCart, userOrders, placeOrders, compare, toggleCompare, authReady, user, profile, syncedFor, setRole, saveProfile, startDemoSession, signOut],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

@@ -12,7 +12,7 @@ import type { Profile } from "./cloud";
 export type CartItem = { productId: string; sellerId: string; qty: number };
 export type CompareKey = `${string}:${string}`;
 export type Role = "buyer" | "seller";
-export type AuthUser = { id: string; email: string; name: string };
+export type AuthUser = { id: string; email: string; name: string; phone?: string; isDemo?: boolean };
 
 export type CheckoutDetails = {
   farmerName: string;
@@ -51,6 +51,8 @@ export type Store = {
   role: Role;
   setRole: (role: Role) => Promise<boolean>;
   saveProfile: (patch: ProfilePatch) => Promise<void>;
+  /** Starts a browser-only demo session after the visible demo OTP is verified. */
+  startDemoSession: (name: string, phone: string) => void;
   signOut: () => Promise<void>;
 };
 

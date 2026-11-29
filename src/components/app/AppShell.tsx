@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Sparkles, Sprout, Volume2 } from "lucide-react";
+import { Sparkles, Sprout, UserRound, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cartLineCount, useApp } from "@/lib/app-context";
 import { speak } from "@/lib/voice";
@@ -39,7 +39,7 @@ function useActive() {
 }
 
 export function TopBar() {
-  const { t, cart } = useApp();
+  const { t, cart, user } = useApp();
   const isActive = useActive();
   const count = cartLineCount(cart);
   return (
@@ -88,6 +88,18 @@ export function TopBar() {
           <Sparkles className="size-5" />
           <span className="hidden sm:inline">{t("navAdvisor")}</span>
           <span className="sm:hidden">AI</span>
+        </Link>
+        <Link
+          to={user ? "/account" : "/auth"}
+          aria-label={user ? t("myAccount") : t("signIn")}
+          title={user ? t("myAccount") : t("signIn")}
+          className={cn(
+            "flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-colors",
+            isActive(user ? "/account" : "/auth") ? "bg-primary-foreground text-primary" : "hover:bg-primary-foreground/10",
+          )}
+        >
+          <UserRound className="size-5" />
+          <span className="hidden xl:inline">{user ? t("myAccount") : t("signIn")}</span>
         </Link>
         <LangToggle />
       </div>
