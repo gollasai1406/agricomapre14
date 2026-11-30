@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, BadgePercent, Gift, MapPin, Search, Sparkles, Tractor, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, Gift, MapPin, Search, Sparkles, Store, Tractor, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VoiceInput } from "@/components/app/VoiceInput";
 import { Sparkline } from "@/components/app/Sparkline";
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/")({
 const featured = ["urea-45", "dap-50", "cotton-bt", "paddy-bpt5204", "npk-191919", "chlorpyrifos"];
 
 function Dashboard() {
-  const { t, tb, orders, hydrated } = useApp();
+  const { t, tb, orders, hydrated, role } = useApp();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const go = () => navigate({ to: "/compare", search: { q: query.trim() || undefined } });
@@ -91,6 +91,23 @@ function Dashboard() {
       </div>
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+        {role === "seller" && (
+          <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border-2 border-primary bg-primary-soft p-5 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground">
+                <Store className="size-6" />
+              </span>
+              <div>
+                <h2 className="font-display text-xl font-extrabold text-primary">{t("sellerBanner")}</h2>
+                <p className="text-sm text-muted-foreground">{t("sellerBannerSub")}</p>
+              </div>
+            </div>
+            <Button asChild size="touch">
+              <Link to="/seller">{t("navMyShop")} <ArrowRight /></Link>
+            </Button>
+          </section>
+        )}
+
         {/* AI Crop Advisor */}
         <Link
           to="/advisor"

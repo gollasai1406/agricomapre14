@@ -135,7 +135,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProvider>
         <TopBar />
-        <main className="pb-safe-nav lg:pb-16">
+        <main className="pb-safe-nav xl:pb-16">
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </main>

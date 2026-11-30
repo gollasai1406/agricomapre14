@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Cloud, HardDrive, LogOut, Phone, UserRound } from "lucide-react";
+import { Cloud, HardDrive, LogOut, Phone, Store, UserRound } from "lucide-react";
 import { useApp } from "@/lib/app-context";
 import { Button } from "@/components/ui/button";
+import { RoleToggle } from "@/components/app/RoleToggle";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/account")({
 });
 
 function AccountPage() {
-  const { t, tb, user, profile, authReady, hydrated, cloudSynced, signOut } = useApp();
+  const { t, tb, user, profile, authReady, hydrated, cloudSynced, role, signOut } = useApp();
   const [busy, setBusy] = useState(false);
 
   if (!authReady || !hydrated) {
@@ -75,6 +76,16 @@ function AccountPage() {
             <div><p className="text-sm text-muted-foreground">{t("mobile")}</p><p className="font-semibold">+91 {user.phone}</p></div>
           </div>
         )}
+
+        <div className="mt-4 rounded-2xl border border-border p-4">
+          <p className="mb-3 text-sm font-semibold text-muted-foreground">{t("youAreMode")}</p>
+          <RoleToggle variant="card" />
+          {role === "seller" && (
+            <Button asChild size="touch" variant="soft" className="mt-3 w-full">
+              <Link to="/seller"><Store /> {t("navMyShop")}</Link>
+            </Button>
+          )}
+        </div>
 
         <Button type="button" variant="outline" size="touch" className="mt-6 w-full" onClick={handleSignOut} disabled={busy}>
           <LogOut /> {busy ? t("loading") : t("signOut")}

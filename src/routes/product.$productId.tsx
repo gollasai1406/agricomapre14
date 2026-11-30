@@ -1,12 +1,18 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Calculator, Minus, Package, Plus, TrendingDown, ZoomIn } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, BadgeCheck, Calculator, MapPin, Minus, Navigation, Package, Phone, Plus, TrendingDown, Truck, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { VoiceInput } from "@/components/app/VoiceInput";
 import { SpeakButton } from "@/components/app/SpeakButton";
+import { AvailabilityBadge } from "@/components/app/AvailabilityBadge";
 import { PriceHistoryChart } from "@/components/app/PriceHistoryChart";
 import { SellerListingCard } from "@/components/app/SellerListingCard";
 import { TrendBadge } from "@/components/app/TrendBadge";
+import { mapsUrl } from "@/components/app/catalog";
+import { fetchPublicShops } from "@/lib/cloud";
+import { mergePublicShops, readAllLocalShops } from "@/lib/local-shop";
 import { categories, getProduct, getSeller, listingsForProduct, priceStats } from "@/lib/data";
 import { formatINR, quote } from "@/lib/pricing";
 import { useApp } from "@/lib/app-context";
@@ -49,10 +55,18 @@ export const Route = createFileRoute("/product/$productId")({
 function ProductPage() {
   const { productId } = Route.useLoaderData();
   const product = getProduct(productId)!;
-  const { t, tb, lang } = useApp();
+  const { t, tb, lang, hydrated } = useApp();
   const [qtyText, setQtyText] = useState("1");
   const [sort, setSort] = useState<"total" | "nearest">("total");
   const [zoom, setZoom] = useState(false);
+  const { data: cloudShops = [] } = useQuery({ queryKey: ["public-shops"], queryFn: fetchPublicShops, staleTime: 60_000 });
+  const communityOffers = useMemo(() => {
+    const shops = mergePublicShops(cloudShops, hydrated ? readAllLocalShops() : []);
+    return shops.flatMap((shop) => {
+      const match = shop.shop_products.find((sp) => sp.product_id === product.id);
+      return match ? [{ shop, item: match }] : [];
+    });
+  }, [cloudShops, hydrated, product.id]);
   const qty = Math.max(1, Math.min(999, Number(qtyText) || 1));
   const stats = priceStats(product.id);
   const category = categories.find((c) => c.id === product.category)!;
@@ -209,6 +223,46 @@ function ProductPage() {
           ))}
         </div>
       </section>
+
+      {communityOffers.length > 0 && (
+        <section className="mt-8">
+          <h2 className="font-display text-2xl font-extrabold text-primary">{t("shopsOnApp")} ({communityOffers.length})</h2>
+          <p className="mb-3 text-sm text-muted-foreground">{t("shopsOnAppSub")}</p>
+          <div className="space-y-3">
+            {communityOffers.map(({ shop, item }) => {
+              const addr = [shop.street, shop.village, shop.mandal, shop.district, shop.pincode].filter(Boolean).join(", ");
+              return (
+                <article key={item.id} className="rounded-3xl border border-border bg-card p-4 shadow-card md:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-xl font-extrabold">{shop.name}</h3>
+                      <p className="text-sm text-muted-foreground">{shop.owner_name}</p>
+                      <AvailabilityBadge stock={item.stock} className="mt-1.5" />
+                    </div>
+                    <div className="text-right">
+                      <p className="font-display text-2xl font-extrabold text-primary">{formatINR(item.price)}</p>
+                      <p className="text-xs text-muted-foreground">{tb(product.pack)}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 flex items-start gap-2 text-sm"><MapPin className="mt-0.5 size-4 shrink-0 text-primary" /><span>{addr}</span></p>
+                  <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Truck className="size-4 shrink-0" />
+                    <span>{shop.delivery_km > 0 ? `${t("homeDeliveryUpTo")} ${shop.delivery_km} ${t("km")}` : t("pickupOnly")}</span>
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <Button variant="soft" size="touch" asChild>
+                      <a href={mapsUrl(addr)} target="_blank" rel="noreferrer"><Navigation /> {t("viewMap")}</a>
+                    </Button>
+                    <Button size="touch" asChild>
+                      <a href={`tel:${shop.phone}`}><Phone /> {t("callSeller")}</a>
+                    </Button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent className="max-w-3xl overflow-hidden rounded-3xl bg-card p-0">

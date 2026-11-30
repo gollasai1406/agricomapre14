@@ -3,7 +3,8 @@ import { Sparkles, Sprout, UserRound, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cartLineCount, useApp } from "@/lib/app-context";
 import { speak } from "@/lib/voice";
-import { navItems } from "./nav";
+import { navItems, sellerNavItems } from "./nav";
+import { RoleToggle } from "./RoleToggle";
 import heroFields from "@/assets/hero-fields.jpg";
 
 export function LangToggle({ className }: { className?: string }) {
@@ -17,7 +18,7 @@ export function LangToggle({ className }: { className?: string }) {
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
           className={cn(
-            "h-9 rounded-full px-3.5 transition-colors",
+            "h-9 rounded-full px-2.5 transition-colors sm:px-3.5",
             lang === l ? "bg-accent text-accent-foreground shadow-sm" : "text-primary-foreground/85 hover:text-primary-foreground",
           )}
         >
@@ -39,23 +40,24 @@ function useActive() {
 }
 
 export function TopBar() {
-  const { t, cart, user } = useApp();
+  const { t, cart, user, role } = useApp();
   const isActive = useActive();
   const count = cartLineCount(cart);
+  const items = role === "seller" ? sellerNavItems : navItems;
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-lift">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1.5 px-3 sm:px-4">
+        <Link to="/" className="flex min-w-0 items-center gap-2 md:shrink-0">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold text-accent-foreground shadow-gold">
             <Sprout className="size-6" />
           </span>
           <span className="min-w-0 leading-none">
-            <span className="block truncate font-display text-xl font-extrabold">{t("appName")}</span>
-            <span className="hidden truncate text-xs opacity-80 sm:block">{t("tagline")}</span>
+            <span className="block truncate font-display text-base font-extrabold sm:text-lg xl:text-xl">{t("appName")}</span>
+            <span className="hidden truncate text-xs opacity-80 sm:block xl:hidden">{t("tagline")}</span>
           </span>
         </Link>
-        <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
-          {navItems.map((item) => {
+        <nav className="ml-auto hidden items-center gap-0.5 xl:flex" aria-label="Main">
+          {items.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
             return (
@@ -63,11 +65,11 @@ export function TopBar() {
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "relative flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors",
+                  "relative flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[13px] font-semibold transition-colors xl:px-2.5 xl:text-sm",
                   active ? "bg-primary-foreground text-primary" : "hover:bg-primary-foreground/10",
                 )}
               >
-                <Icon className="size-5" />
+                <Icon className="size-4 shrink-0 xl:size-5" />
                 {t(item.label)}
                 {item.to === "/cart" && count > 0 && (
                   <span className="grid min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-accent-foreground">{count}</span>
@@ -76,48 +78,56 @@ export function TopBar() {
             );
           })}
         </nav>
+        <RoleToggle className="ml-auto hidden shrink-0 md:inline-flex xl:ml-1" />
         <Link
           to="/advisor"
           aria-label={t("navAdvisor")}
           title={t("navAdvisor")}
           className={cn(
-            "ml-auto flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-gold px-3 text-sm font-bold text-accent-foreground shadow-gold lg:ml-2",
+            "ml-auto flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-gold px-2.5 text-sm font-bold text-accent-foreground shadow-gold sm:h-11 sm:gap-1.5 sm:px-3 md:ml-0",
             isActive("/advisor") && "ring-2 ring-primary-foreground",
           )}
         >
           <Sparkles className="size-5" />
-          <span className="hidden sm:inline">{t("navAdvisor")}</span>
-          <span className="sm:hidden">AI</span>
+          <span className="hidden sm:inline xl:hidden">{t("navAdvisor")}</span>
+          <span className="sm:hidden xl:inline">AI</span>
         </Link>
         <Link
           to={user ? "/account" : "/auth"}
           aria-label={user ? t("myAccount") : t("signIn")}
           title={user ? t("myAccount") : t("signIn")}
           className={cn(
-            "flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-colors",
+            "flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold transition-colors sm:h-11 sm:px-2.5",
             isActive(user ? "/account" : "/auth") ? "bg-primary-foreground text-primary" : "hover:bg-primary-foreground/10",
           )}
         >
           <UserRound className="size-5" />
-          <span className="hidden xl:inline">{user ? t("myAccount") : t("signIn")}</span>
+          <span className="sr-only">{user ? t("myAccount") : t("signIn")}</span>
         </Link>
         <LangToggle />
+      </div>
+      <div className="border-t border-primary-foreground/15 px-4 py-1.5 md:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
+          <span className="text-xs font-semibold opacity-90">{t("youAreMode")}</span>
+          <RoleToggle />
+        </div>
       </div>
     </header>
   );
 }
 
 export function BottomNav() {
-  const { t, cart } = useApp();
+  const { t, cart, role } = useApp();
   const isActive = useActive();
   const count = cartLineCount(cart);
+  const items = role === "seller" ? sellerNavItems : navItems;
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-lift lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-lift xl:hidden"
       aria-label="Main"
     >
       <div className="mx-auto grid max-w-xl grid-cols-5">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.to);
           return (
